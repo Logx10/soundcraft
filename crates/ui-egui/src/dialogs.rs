@@ -32,7 +32,7 @@ pub mod spot;
 #[derive(Debug, Clone)]
 pub enum Dialog {
     NewTracks(new_tracks::NewTracks),
-    NewSession { name: String, sample_rate: u32, demo: bool },
+    NewSession { name: String, sample_rate: u32, template: String },
     Bounce { path: String, format: EncodeFormat, bit_depth: String, normalize: bool, dither: bool },
     RenameTrack { id: TrackId, name: String },
     RenameClip { id: ClipId, name: String },
@@ -183,7 +183,7 @@ impl Dialogs {
                 return self.open_clear(e, ed.selected_clips.clone(), ed.selected_sources.clone());
             }
             "track.new" => Dialog::NewTracks(new_tracks::NewTracks::default()),
-            "session.new" => Dialog::NewSession { name: "Untitled".into(), sample_rate: 48_000, demo: false },
+            "session.new" => Dialog::NewSession { name: "Untitled".into(), sample_rate: 48_000, template: "blank".into() },
             "file.bounce_mix" => {
                 let dir = e
                     .path
@@ -534,7 +534,7 @@ pub fn show(app: &mut SoundApp, ctx: &egui::Context) {
                         action = Some(("track.new".into(), params));
                     }
                 }
-                Dialog::NewSession { name, sample_rate, demo } => {
+                Dialog::NewSession { name, sample_rate, template } => {
                     ui.horizontal(|ui| {
                         ui.label(crate::localization::text("Name"));
                         crate::widgets::named_text_field(ui.text_edit_singleline(name), crate::localization::text("Name"));
@@ -544,11 +544,24 @@ pub fn show(app: &mut SoundApp, ctx: &egui::Context) {
                             ui.selectable_value(sample_rate, r, format!("{r} Hz"));
                         }
                     });
-                    crate::widgets::checkbox(ui, demo, crate::localization::text("Start from the demo session"));
+                    egui::ComboBox::from_label(crate::localization::text("Template"))
+                        .selected_text(crate::localization::text(match template.as_str() {
+                            "demo" => "Demo",
+                            "guitar" => "Guitar recording",
+                            _ => "Blank",
+                        }))
+                        .show_ui(ui, |ui| {
+                            for (id, label) in [("blank", "Blank"), ("guitar", "Guitar recording"), ("demo", "Demo")] {
+                                ui.selectable_value(template, id.to_string(), crate::localization::text(label));
+                            }
+                        });
+                    if template == "guitar" {
+                        ui.label(crate::localization::text("Guitar DI, amp print, left and right doubles, reference and a guitar bus. 48 kHz is recommended for NAM captures."));
+                    }
                     if buttons(ui, "Create", enter) {
                         action = Some((
                             "session.new".into(),
-                            json!({"name": name, "sample_rate": sample_rate, "template": if *demo { "demo" } else { "blank" }}),
+                            json!({"name": name, "sample_rate": sample_rate, "template": template}),
                         ));
                     }
                 }

@@ -1,0 +1,63 @@
+# Guitar recording workflow
+
+From this fork's root, run `cargo run -p soundcraft`, then choose
+**File → New → Guitar recording**. The same template is available headlessly
+through `soundcraft-cli run --cmd 'session.new={"template":"guitar"}'`.
+
+The **Guitar recording** template keeps the amp print editable without losing
+the dry take:
+
+| Track | Purpose | Initial state |
+| --- | --- | --- |
+| Guitar DI | Unprocessed recording for reamping | Mono, muted, input 1 |
+| Guitar Amp | NAM and cabinet print | Stereo, routed to Guitar Bus; muted when a stereo print is split |
+| Amp L / Amp R | Two sides of a stereo amp print | Added by the bridge for stereo presets; separate polarity and level |
+| Double L / Double R | Separate performances for width | Mono, panned left / right, routed to Guitar Bus |
+| Reference | Compare against another mix | Stereo, muted, routed to Main |
+| Guitar Bus | Shared guitar level and later mix processing | Stereo aux to Main |
+| Master 1 | Final output | Stereo |
+
+The template opens at 48 kHz by default because the local NAM captures use
+that rate. It adds no EQ, compression or limiting: those choices depend on the
+take and the mix. SoundCraft provides trim, pan, bus routing, automation and
+plugin delay compensation. The Mix window now exposes each track's polarity
+switch as **Ø** below Solo and Mute.
+
+## Curated starting points from IbiFX
+
+The adjacent IbiFX repository has three guitar presets using the two local
+NAM amp captures with the same cabinet IR. Choose by arrangement, then listen
+in the mix. The bridge reads the presets and assets in IbiFX; this fork does
+not redistribute the capture or IR files.
+
+| IbiFX preset file | Use in this workflow |
+| --- | --- |
+| `Marshall Major + JCM800 421.ibifxpreset` | One mono amp print, centered on Guitar Amp |
+| `Silver Jubilee + JCM800 421.ibifxpreset` | Alternative mono amp print for comparison or another take |
+| `Marshall Dual L-R + JCM800 421.ibifxpreset` | One stereo print with the two amp captures separated into Amp L and Amp R |
+
+For the stereo preset, the bridge keeps the original Guitar Amp print muted
+and creates independently routed, hard-panned **Amp L** and **Amp R** tracks.
+Adjust their levels and pan in the mixer. If the combined sound gets thin,
+compare one amp at a time, then try **Ø** on one side and keep the setting
+that works in stereo and mono. The **Double L** and **Double R** tracks are
+for separately played takes; a two-amp print from one DI is not a double take.
+
+## Render an IbiFX tone into a session
+
+Record or export a mono DI, then run the bridge with this fork's CLI and the
+IbiFX CLI. The bridge converts other sample rates to 48 kHz in the new output
+directory, renders the chosen IbiFX preset, and imports both files at sample
+zero. It keeps the DI muted so it does not double the amp print. The output
+directory must be new; the source DI and preset are never modified.
+
+```sh
+python3 tools/ibifx_guitar_session.py path/to/di.wav path/to/tone.ibifxpreset path/to/new-session \
+  --ibifx path/to/ibifx --soundcraft path/to/soundcraft-cli
+```
+
+Open `new-session/guitar.scraft` in SoundCraft. Use `--name 'My Take'` to name
+the session file `My Take.scraft`. A mono IbiFX preset is centered on Guitar
+Amp; a stereo preset is split into the two amp tracks. The bridge prints audio
+offline. Live IbiFX processing inside SoundCraft will need a CLAP plugin build
+of IbiFX; the DAW already hosts CLAP, but that plugin is not present yet.

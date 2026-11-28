@@ -15,6 +15,14 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "⬆" => "⬆",
         "<factory default>" => "<padrão de fábrica>",
         "About SoundCraft" => "Sobre o SoundCraft",
+        "Blank" => "Em branco",
+        "Demo" => "Demonstração",
+        "Guitar recording" => "Gravação de guitarra",
+        "Template" => "Modelo",
+        "Guitar DI, amp print, left and right doubles, reference and a guitar bus. 48 kHz is recommended for NAM captures." => {
+            "DI de guitarra, som do amplificador, dobras esquerda e direita, referência e bus de guitarra. Recomenda-se 48 kHz para capturas NAM."
+        }
+        "Ø Invert polarity for {}" => "Ø Inverter polaridade de {}",
         "Add" => "Adicionar",
         "Add a row below" => "Adicionar uma linha abaixo",
         "Adds ±1 LSB triangular dither when writing 16- or 24-bit files. Leave it off when the master chain already dithers." => {

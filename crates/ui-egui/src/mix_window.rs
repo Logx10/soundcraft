@@ -564,7 +564,7 @@ fn pan_section(app: &mut SoundApp, ui: &mut Ui, cx: &StripCtx<'_>, mut y: f32) -
     y
 }
 
-/// Rec / Input / Solo / Mute.
+/// Rec / Input / Solo / Mute / Polarity.
 fn toggle_rows(app: &mut SoundApp, ui: &mut Ui, cx: &StripCtx<'_>, mut y: f32) -> f32 {
     let StripCtx { track, id, x0, inner_w, .. } = *cx;
     let t = Tokens::current();
@@ -600,6 +600,18 @@ fn toggle_rows(app: &mut SoundApp, ui: &mut Ui, cx: &StripCtx<'_>, mut y: f32) -
         }
     }
     y += 26.0;
+    if track.kind != TrackKind::Master {
+        let mut row = ui.new_child(
+            egui::UiBuilder::new()
+                .max_rect(Rect::from_min_size(pos2(x0, y), vec2(inner_w, 20.0)))
+                .layout(egui::Layout::left_to_right(egui::Align::Min)),
+        );
+        let polarity_label = crate::localized_format!("Ø Invert polarity for {}", track.name);
+        if text_toggle(&mut row, vec2(bw, 18.0), "Ø", track.mixer.phase_invert, t.input, &polarity_label).clicked() {
+            let _ = app.run("mix.phase_invert", json!({"track": id.0}));
+        }
+        y += 22.0;
+    }
     y
 }
 
