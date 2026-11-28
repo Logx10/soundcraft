@@ -16,6 +16,7 @@ mod dirty;
 pub mod edit;
 pub mod feature_names;
 pub mod file_access;
+pub mod guitar;
 pub mod inspect;
 pub mod io;
 pub mod no_input;
