@@ -31,6 +31,11 @@ arrangement, then listen
 in the mix. The bridge reads the presets and assets in IbiFX; this fork does
 not redistribute the capture or IR files.
 
+Download the two NAMs from
+[John Frusciante Amps on TONE3000](https://www.tone3000.com/tones/john-frusciante-amps-38981)
+and the cabinet IR from
+[Tone Factor's JCM800 G12-65 4x12A pack](https://www.tonefactor.co/product-page/83-marsh-800-g12-65-4x12a-xr-ir-pack).
+
 | IbiFX preset file | Use in this workflow |
 | --- | --- |
 | `Marshall Major + JCM800 421.ibifxpreset` | One mono amp print, centered on Guitar Amp |
