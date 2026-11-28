@@ -68,8 +68,9 @@
 
 ## What it does
 
-This local fork adds a **Guitar recording** session template and an
-[IbiFX reamp bridge](docs/guitar-workflow.md) for NAM and cabinet prints.
+This local fork adds a **Guitar recording** session template, live IbiFX CLAP
+amp choices, and an [offline reamp bridge](docs/guitar-workflow.md) for NAM
+and cabinet prints.
 
 SoundCraft follows the workflow audio engineers already know: an **Edit window** for arranging and
 editing, a **Mix window** for balancing, edit modes, tools, playlists, memory locations, AudioSuite

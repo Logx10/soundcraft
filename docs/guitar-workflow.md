@@ -18,15 +18,16 @@ the dry take:
 | Master 1 | Final output | Stereo |
 
 The template opens at 48 kHz by default because the local NAM captures use
-that rate. It adds no EQ, compression or limiting: those choices depend on the
-take and the mix. SoundCraft provides trim, pan, bus routing, automation and
+that rate. It adds no EQ or compression: those choices depend on the take and
+the mix. SoundCraft provides trim, pan, bus routing, automation and
 plugin delay compensation. The Mix window now exposes each track's polarity
 switch as **Ø** below Solo and Mute.
 
 ## Curated starting points from IbiFX
 
-The adjacent IbiFX repository has three guitar presets using the two local
-NAM amp captures with the same cabinet IR. Choose by arrangement, then listen
+The adjacent IbiFX repository has three guitar recipes in `examples/guitar/`
+using the two local NAM amp captures with the same cabinet IR. Choose by
+arrangement, then listen
 in the mix. The bridge reads the presets and assets in IbiFX; this fork does
 not redistribute the capture or IR files.
 
@@ -35,6 +36,38 @@ not redistribute the capture or IR files.
 | `Marshall Major + JCM800 421.ibifxpreset` | One mono amp print, centered on Guitar Amp |
 | `Silver Jubilee + JCM800 421.ibifxpreset` | Alternative mono amp print for comparison or another take |
 | `Marshall Dual L-R + JCM800 421.ibifxpreset` | One stereo print with the two amp captures separated into Amp L and Amp R |
+
+## Play through IbiFX inside SoundCraft
+
+Build the CLAP plugin in the adjacent IbiFX repository, then add its build
+directory to `CLAP_PATH` when starting SoundCraft:
+
+```sh
+cmake -S .. -B ../build-nam -DIBIFX_BUILD_DESKTOP=OFF
+cmake --build ../build-nam --target ibifx_guitar_clap
+CLAP_PATH="$(cd ../build-nam && pwd)" cargo run -p soundcraft
+```
+
+On **Guitar Amp**, choose an **Insert** and select **IbiFX Major + 421**,
+**IbiFX Jubilee + 421**, or **IbiFX Dual L/R + 421**. Set the track input to
+your guitar interface and turn on input monitoring. The plugin takes one DI
+channel and returns stereo; the Dual version keeps the two amp paths on their
+own left/right outputs. You can arm **Guitar DI** at the same time to keep a
+dry recording. The plugin loads the NAM and cabinet files from the IbiFX
+presets at startup and processes audio in the SoundCraft mixer. It requires a
+48 kHz session. If presets live elsewhere, set `IBIFX_PRESET_DIR` to their
+directory before launching SoundCraft.
+
+For separate live amp levels, pan and polarity, make two mono tracks fed by
+the same guitar input. Insert **IbiFX Major + 421** on one and
+**IbiFX Jubilee + 421** on the other; route both to Guitar Bus and use each track's fader,
+pan and **Ø** switch. The Dual plugin places both amps on one stereo track,
+so that track's **Ø** changes both sides together.
+
+The three plugin choices use the preset files listed above. To change the
+modules or their settings, put a copy in IbiFX `presets/`, edit it and reinsert
+the plugin; the current build does not yet expose individual IbiFX knobs or a file
+picker in SoundCraft. The model and IR remain local files.
 
 For the stereo preset, the bridge keeps the original Guitar Amp print muted
 and creates independently routed, hard-panned **Amp L** and **Amp R** tracks.
@@ -58,6 +91,6 @@ python3 tools/ibifx_guitar_session.py path/to/di.wav path/to/tone.ibifxpreset pa
 
 Open `new-session/guitar.scraft` in SoundCraft. Use `--name 'My Take'` to name
 the session file `My Take.scraft`. A mono IbiFX preset is centered on Guitar
-Amp; a stereo preset is split into the two amp tracks. The bridge prints audio
-offline. Live IbiFX processing inside SoundCraft will need a CLAP plugin build
-of IbiFX; the DAW already hosts CLAP, but that plugin is not present yet.
+Amp; a stereo preset is split into the two amp tracks. This bridge still
+provides a committed audio print when you do not want to depend on a live
+plugin instance during editing or sharing.
